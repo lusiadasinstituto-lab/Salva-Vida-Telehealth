@@ -1,36 +1,1039 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: SalvaVidaX API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: auth
+  - name: ai
+  - name: doctors
+  - name: consultations
+  - name: messages
+  - name: prescriptions
+  - name: vitals
+  - name: timeline
+  - name: reviews
+  - name: credits
+  - name: pharmacy
+  - name: admin
+  - name: notifications
+  - name: contact
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
-      summary: Health check
-      description: Returns server health status
       responses:
         "200":
-          description: Healthy
+          description: ok
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      parameters:
+        - in: header
+          name: x-user-id
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /ai/triage:
+    post:
+      operationId: aiTriage
+      tags: [ai]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TriageRequest"
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TriageResponse"
+
+  /doctors:
+    get:
+      operationId: listDoctors
+      tags: [doctors]
+      parameters:
+        - in: query
+          name: specialty
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Doctor"
+
+  /doctors/{id}:
+    get:
+      operationId: getDoctor
+      tags: [doctors]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Doctor"
+
+  /doctors/specialties:
+    get:
+      operationId: listSpecialties
+      tags: [doctors]
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { type: string }
+
+  /consultations:
+    get:
+      operationId: listConsultations
+      tags: [consultations]
+      parameters:
+        - in: query
+          name: userId
+          required: false
+          schema: { type: string }
+        - in: query
+          name: doctorId
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Consultation"
+    post:
+      operationId: createConsultation
+      tags: [consultations]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateConsultationRequest"
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Consultation"
+
+  /consultations/{id}:
+    get:
+      operationId: getConsultation
+      tags: [consultations]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Consultation"
+
+  /consultations/{id}/complete:
+    post:
+      operationId: completeConsultation
+      tags: [consultations]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompleteConsultationRequest"
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Consultation"
+
+  /consultations/{id}/messages:
+    get:
+      operationId: listMessages
+      tags: [messages]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Message"
+    post:
+      operationId: sendMessage
+      tags: [messages]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageRequest"
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+
+  /prescriptions:
+    get:
+      operationId: listPrescriptions
+      tags: [prescriptions]
+      parameters:
+        - in: query
+          name: userId
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Prescription"
+    post:
+      operationId: createPrescription
+      tags: [prescriptions]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePrescriptionRequest"
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Prescription"
+
+  /vitals:
+    get:
+      operationId: listVitals
+      tags: [vitals]
+      parameters:
+        - in: query
+          name: userId
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Vital"
+    post:
+      operationId: addVital
+      tags: [vitals]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateVitalRequest"
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Vital"
+
+  /timeline:
+    get:
+      operationId: getTimeline
+      tags: [timeline]
+      parameters:
+        - in: query
+          name: userId
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TimelineEntry"
+
+  /reviews:
+    post:
+      operationId: createReview
+      tags: [reviews]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReviewRequest"
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
+  /credits/{userId}:
+    get:
+      operationId: getCredits
+      tags: [credits]
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreditBalance"
+
+  /credits/subscribe:
+    post:
+      operationId: subscribePlan
+      tags: [credits]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubscribePlanRequest"
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreditBalance"
+
+  /pharmacy/pharmacies:
+    get:
+      operationId: listPharmacies
+      tags: [pharmacy]
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Pharmacy"
+
+  /pharmacy/medications:
+    get:
+      operationId: listMedications
+      tags: [pharmacy]
+      parameters:
+        - in: query
+          name: search
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Medication"
+
+  /pharmacy/orders:
+    get:
+      operationId: listOrders
+      tags: [pharmacy]
+      parameters:
+        - in: query
+          name: userId
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+    post:
+      operationId: createOrder
+      tags: [pharmacy]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOrderRequest"
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+  /admin/doctors/pending:
+    get:
+      operationId: listPendingDoctors
+      tags: [admin]
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Doctor"
+
+  /admin/doctors/{id}/approve:
+    post:
+      operationId: approveDoctor
+      tags: [admin]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Doctor"
+
+  /admin/pay-doctor:
+    post:
+      operationId: payDoctor
+      tags: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PayDoctorRequest"
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /admin/pay-doctors-all:
+    post:
+      operationId: payAllDoctors
+      tags: [admin]
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /admin/wallets:
+    get:
+      operationId: listWallets
+      tags: [admin]
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DoctorWallet"
+
+  /admin/pharmacies:
+    post:
+      operationId: createPharmacy
+      tags: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePharmacyRequest"
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pharmacy"
+
+  /admin/medications:
+    post:
+      operationId: createMedication
+      tags: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMedicationRequest"
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Medication"
+
+  /notifications/{userId}:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+
+  /contact:
+    post:
+      operationId: sendContact
+      tags: [contact]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContactRequest"
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
-        status:
-          type: string
-      required:
-        - status
+        status: { type: string }
 
+    SuccessResponse:
+      type: object
+      required: [success]
+      properties:
+        success: { type: boolean }
+        message: { type: string }
+
+    User:
+      type: object
+      required: [id, name, email, role]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        email: { type: string }
+        role: { type: string, enum: [patient, doctor, admin] }
+        phone: { type: string }
+        createdAt: { type: string }
+
+    RegisterRequest:
+      type: object
+      required: [name, email, password, role]
+      properties:
+        name: { type: string }
+        email: { type: string }
+        password: { type: string }
+        role: { type: string, enum: [patient, doctor, admin] }
+        phone: { type: string }
+        specialty: { type: string }
+        address: { type: string }
+        experience: { type: string }
+        iban: { type: string }
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string }
+        password: { type: string }
+
+    AuthResponse:
+      type: object
+      required: [user, token]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token: { type: string }
+
+    Doctor:
+      type: object
+      required: [id, name, specialty, isOnline, rating]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        specialty: { type: string }
+        address: { type: string }
+        experience: { type: string }
+        iban: { type: string }
+        isOnline: { type: boolean }
+        approved: { type: boolean }
+        rating: { type: number }
+        reviewsCount: { type: integer }
+        bio: { type: string }
+        photoUrl: { type: string }
+        diplomaUrl: { type: string }
+
+    TriageRequest:
+      type: object
+      required: [symptom]
+      properties:
+        symptom: { type: string }
+        intensity: { type: string }
+        duration: { type: string }
+        directDoctorId: { type: string }
+
+    TriageResponse:
+      type: object
+      required: [specialty, primary, alternatives, advice]
+      properties:
+        specialty: { type: string }
+        advice: { type: string }
+        primary:
+          $ref: "#/components/schemas/Doctor"
+        alternatives:
+          type: array
+          items:
+            $ref: "#/components/schemas/Doctor"
+
+    Consultation:
+      type: object
+      required: [id, patientId, doctorId, status, createdAt]
+      properties:
+        id: { type: string }
+        patientId: { type: string }
+        patientName: { type: string }
+        doctorId: { type: string }
+        doctorName: { type: string }
+        specialty: { type: string }
+        status: { type: string, enum: [pending, accepted, ongoing, completed, rejected, cancelled] }
+        symptoms: { type: string }
+        notes: { type: string }
+        referral: { type: string }
+        startedAt: { type: string }
+        completedAt: { type: string }
+        creditsCost: { type: number }
+        createdAt: { type: string }
+
+    CreateConsultationRequest:
+      type: object
+      required: [patientId, doctorId]
+      properties:
+        patientId: { type: string }
+        doctorId: { type: string }
+        symptoms: { type: string }
+        specialty: { type: string }
+
+    CompleteConsultationRequest:
+      type: object
+      properties:
+        notes: { type: string }
+        referral: { type: string }
+
+    Message:
+      type: object
+      required: [id, consultationId, senderId, senderRole, text, createdAt]
+      properties:
+        id: { type: string }
+        consultationId: { type: string }
+        senderId: { type: string }
+        senderRole: { type: string }
+        text: { type: string }
+        createdAt: { type: string }
+
+    SendMessageRequest:
+      type: object
+      required: [senderId, senderRole, text]
+      properties:
+        senderId: { type: string }
+        senderRole: { type: string }
+        text: { type: string }
+
+    Prescription:
+      type: object
+      required: [id, consultationId, patientId, doctorId, medication, dosage, instructions, createdAt]
+      properties:
+        id: { type: string }
+        consultationId: { type: string }
+        patientId: { type: string }
+        patientName: { type: string }
+        doctorId: { type: string }
+        doctorName: { type: string }
+        medication: { type: string }
+        dosage: { type: string }
+        instructions: { type: string }
+        signature: { type: string }
+        createdAt: { type: string }
+
+    CreatePrescriptionRequest:
+      type: object
+      required: [consultationId, medication, dosage, instructions]
+      properties:
+        consultationId: { type: string }
+        medication: { type: string }
+        dosage: { type: string }
+        instructions: { type: string }
+        signature: { type: string }
+
+    Vital:
+      type: object
+      required: [id, userId, type, value, unit, recordedAt]
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        type: { type: string, enum: [weight, pressure, glucose, temperature, heart_rate] }
+        value: { type: number }
+        valueExtra: { type: number }
+        unit: { type: string }
+        recordedAt: { type: string }
+
+    CreateVitalRequest:
+      type: object
+      required: [userId, type, value]
+      properties:
+        userId: { type: string }
+        type: { type: string }
+        value: { type: number }
+        valueExtra: { type: number }
+        unit: { type: string }
+
+    TimelineEntry:
+      type: object
+      required: [id, userId, type, title, date]
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        type: { type: string }
+        title: { type: string }
+        description: { type: string }
+        date: { type: string }
+        consultationId: { type: string }
+        prescriptionId: { type: string }
+
+    CreateReviewRequest:
+      type: object
+      required: [doctorId, patientId, rating]
+      properties:
+        doctorId: { type: string }
+        patientId: { type: string }
+        consultationId: { type: string }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        comment: { type: string }
+
+    Review:
+      type: object
+      required: [id, doctorId, patientId, rating, createdAt]
+      properties:
+        id: { type: string }
+        doctorId: { type: string }
+        patientId: { type: string }
+        consultationId: { type: string }
+        rating: { type: integer }
+        comment: { type: string }
+        createdAt: { type: string }
+
+    CreditBalance:
+      type: object
+      required: [userId, credits, freeUsed, plan]
+      properties:
+        userId: { type: string }
+        credits: { type: number }
+        freeUsed: { type: boolean }
+        plan: { type: string }
+        renewsAt: { type: string }
+
+    SubscribePlanRequest:
+      type: object
+      required: [userId, plan, paymentMethod]
+      properties:
+        userId: { type: string }
+        plan: { type: string, enum: [monthly, annual, single] }
+        paymentMethod: { type: string, enum: [multicaixa, iban] }
+
+    Pharmacy:
+      type: object
+      required: [id, name, address]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        address: { type: string }
+        phone: { type: string }
+        latitude: { type: number }
+        longitude: { type: number }
+
+    CreatePharmacyRequest:
+      type: object
+      required: [name, address]
+      properties:
+        name: { type: string }
+        address: { type: string }
+        phone: { type: string }
+
+    Medication:
+      type: object
+      required: [id, name, price, pharmacyId]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string }
+        price: { type: number }
+        pharmacyId: { type: string }
+        pharmacyName: { type: string }
+        stock: { type: integer }
+
+    CreateMedicationRequest:
+      type: object
+      required: [name, price, pharmacyId]
+      properties:
+        name: { type: string }
+        description: { type: string }
+        price: { type: number }
+        pharmacyId: { type: string }
+        stock: { type: integer }
+
+    Order:
+      type: object
+      required: [id, userId, total, status, deliveryAddress, createdAt, items]
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        userName: { type: string }
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+        total: { type: number }
+        status: { type: string, enum: [confirmed, preparing, delivering, delivered] }
+        deliveryAddress: { type: string }
+        paymentMethod: { type: string }
+        createdAt: { type: string }
+
+    OrderItem:
+      type: object
+      required: [medicationId, name, quantity, price]
+      properties:
+        medicationId: { type: string }
+        name: { type: string }
+        quantity: { type: integer }
+        price: { type: number }
+
+    CreateOrderRequest:
+      type: object
+      required: [userId, items, deliveryAddress, paymentMethod]
+      properties:
+        userId: { type: string }
+        items:
+          type: array
+          items:
+            type: object
+            required: [medicationId, quantity]
+            properties:
+              medicationId: { type: string }
+              quantity: { type: integer }
+        deliveryAddress: { type: string }
+        paymentMethod: { type: string }
+
+    AdminStats:
+      type: object
+      required: [patients, doctors, consultations, revenue, pendingDoctors, pharmacyRevenue]
+      properties:
+        patients: { type: integer }
+        doctors: { type: integer }
+        consultations: { type: integer }
+        revenue: { type: number }
+        pendingDoctors: { type: integer }
+        pharmacyRevenue: { type: number }
+        platformShare: { type: number }
+        doctorPayouts: { type: number }
+
+    DoctorWallet:
+      type: object
+      required: [doctorId, doctorName, balance, pending, totalEarned, iban]
+      properties:
+        doctorId: { type: string }
+        doctorName: { type: string }
+        balance: { type: number }
+        pending: { type: number }
+        totalEarned: { type: number }
+        iban: { type: string }
+
+    PayDoctorRequest:
+      type: object
+      required: [doctorId]
+      properties:
+        doctorId: { type: string }
+        bonus: { type: number }
+
+    Notification:
+      type: object
+      required: [id, userId, type, message, read, date]
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        type: { type: string }
+        message: { type: string }
+        read: { type: boolean }
+        date: { type: string }
+
+    ContactRequest:
+      type: object
+      required: [name, email, message]
+      properties:
+        name: { type: string }
+        email: { type: string }
+        message: { type: string }
