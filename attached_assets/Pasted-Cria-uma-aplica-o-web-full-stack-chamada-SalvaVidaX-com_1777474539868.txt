@@ -1,0 +1,281 @@
+Cria uma aplicação web full-stack chamada “SalvaVidaX” com arquitetura moderna, escalável, organizada e pronta para expansão.
+
+🧠 STACK TÉCNICA
+Frontend: React
+Backend: Node.js + Express
+Base de Dados: SQLite (ou JSON local para MVP)
+Tempo real: Socket.io
+Videochamada: WebRTC com sinalização via Socket.io
+Chamada de voz: WebRTC (modo áudio apenas)
+IA de atendimento: fluxo de triagem com NLP simulado (API interna)
+Exportação: geração de receitas médicas em PDF
+API REST completa
+README com instruções de execução
+👥 TIPOS DE UTILIZADORES
+🧍 Paciente
+Registo e login
+IA de atendimento com fluxo:
+Pergunta inicial obrigatória: “O que está a acontecer contigo hoje?”
+Sintoma → intensidade → duração
+IA sugere:
+Especialidade
+Médicos: 1 principal + 2 alternativas
+Se pedir direto → fornecer link do médico
+Consulta
+Chat em tempo real
+Videochamada (WebRTC)
+Chamada de voz (WebRTC áudio)
+Antes da consulta
+Mostrar créditos a serem descontados
+Confirmar para avançar
+Funcionalidades adicionais
+Histórico de saúde em timeline
+Avaliação de médicos (1–5 estrelas)
+Escolha direta de especialidade/médico
+Notificações de créditos
+Registo de sinais vitais com gráficos:
+Peso, pressão, glicose, temperatura, batimentos
+Download de receitas em PDF
+💊 Farmácia integrada
+Compra de medicamentos
+Localização obrigatória
+Acompanhar entrega
+Botão “Comprar medicamento” nas receitas (redirecionamento automático)
+👨‍⚕️ Médico
+Registo
+Nome, morada, experiência, especialidade
+Certificado/diploma (PDF)
+Campo adicional: isOnline (boolean)
+IBAN (string) ← obrigatório
+Funcionalidades
+Login
+
+Ver consultas
+Aceitar/rejeitar consultas
+Atendimento via:
+Chat
+Vídeo
+Voz
+Durante consulta
+Emitir receitas em PDF com:
+Nome do paciente
+Medicamento
+Dosagem
+Instruções
+Assinatura digital
+Registar notas médicas
+Prescrever medicamentos
+Reencaminhar pacientes
+Dados clínicos
+Ver histórico
+Ver sinais vitais com gráficos
+Financeiro
+Ver:
+IBAN
+Saldo disponível (balance)
+Pendente (pending)
+Total ganho (totalEarned)
+Receber notificações em tempo real
+🛠️ Administrador
+Login
+Validar médicos
+Gerir utilizadores
+Criar admins
+Estatísticas
+Nº pacientes
+Nº médicos
+Nº consultas
+Volume de pagamentos
+Gestão
+Farmácias e medicamentos
+Agenda dos médicos:
+Horários fixos: 13h, 14h, 15h, 16h, 17h, 18h
+Se horário ativo e sem consulta → médico fica automaticamente online
+🔁 FLUXO PRINCIPAL
+IA
+Pergunta inicial obrigatória
+Sugestão de especialidade
+Médicos
+Buscar por especialidade
+Ordenação:
+🟢 Online primeiro
+⚪ Offline depois
+Regras
+🟢 Online:
+Botão: “Consultar agora”
+Consulta inicia instantaneamente (sem aceitação)
+⚪ Offline:
+Botão: “Agendar”
+Mostrar: "Este médico não está disponível agora"
+💬 CONSULTA
+Chat em tempo real
+Videochamada
+Chamada de voz
+ID único
+Pós-consulta
+Receita em PDF
+Notas médicas
+Histórico salvo
+Timeline do paciente
+📈 LINHA DE SAÚDE
+
+Timeline com:
+Consultas
+Episódios
+Recomendações
+Evolução
+PDFs anexados
+Gráficos de sinais vitais
+⭐ SISTEMA DE AVALIAÇÃO
+1 a 5 estrelas
+Média automática
+🔄 REENCAMINHAMENTO
+Médico sugere especialista
+Registado na consulta
+Paciente aceita ou recusa
+💳 SISTEMA DE CRÉDITOS
+Planos
+Mensal: 9.000 Kz → 4 créditos
+Anual: 90.000 Kz → 4 créditos/mês
+Avulso: 1 crédito = 3.000 Kz
+Regras
+Primeira consulta grátis (1 vez)
+Créditos não acumulam
+Consumo
+Médico geral: 1 crédito
+Especialista: 2 créditos
+Sem créditos
+Pagamento direto
+Pagamento (simulado)
+Multicaixa Express
+Transferência bancária (IBAN fictício)
+💊 FARMÁCIA
+Admin
+Gerir farmácias
+Gerir medicamentos
+Paciente
+Pesquisar medicamentos
+Validar receitas
+Comprar
+Definir localização (obrigatório)
+Acompanhar pedidos
+Checkout
+Mostrar métodos:
+Multicaixa Express
+IBAN (transferência)
+Seleção obrigatória antes de confirmar
+🗄️ ESTRUTURA DE DADOS
+Users
+Doctors (com isOnline + iban)
+Consultations
+Messages
+Reviews
+HealthTimeline
+Subscriptions
+Payments
+Pharmacy:
+Pharmacies
+Medications
+Orders (com deliveryAddress obrigatório)
+🎨 DESIGN E UI
+Estilo moderno, urbano e cinematográfico
+NÃO usar design genérico de telemedicina
+UX guiada
+Telas
+
+Home: “Bora começar a cuidar de ti?”
+Recomendação de médicos
+Consulta ativa:
+chat + vídeo + voz + notas + PDF
+Timeline de saúde
+Farmácia com checkout e localização
+📞 CONTACTO OFICIAL
+Email: salvavida@gmail.com
+Telefone: (+244 932 998 220)
+
+Adicionar no sistema:
+
+"Em caso de emergência ligue:
+Angola: 111
+Moçambique: 198
+Cabo Verde: 130
+Guiné-Bissau: 1919"
+
+💰 SISTEMA DE PAGAMENTO PARA MÉDICOS
+Regras
+1 crédito = 3000 Kz
+Médico recebe 70%
+Plataforma recebe 30%
+Só quando consultation.status = "completed"
+NÃO modificar sistema de créditos existente
+Atualizar modelo Doctor
+adicionar campo:
+iban: string
+Criar modelos
+DoctorWallet
+doctorId
+balance
+pending
+totalEarned
+Transactions
+doctorId
+consultationId
+amount
+platformFee
+status
+Notification
+userId
+type
+message
+read
+date
+Ao completar consulta
+value = creditsUsed * 3000
+doctorShare = 70%
+
+Executar:
+
+adicionar valor a wallet.pending
+adicionar valor a wallet.totalEarned
+criar transaction:
+status = "pending"
+Endpoint admin
+
+POST /admin/pay-doctor
+
+Quando chamado:
+
+mover wallet.pending → wallet.balance
+marcar transactions como "paid"
+criar notificação:
+"Pagamento realizado: X Kz enviado para o seu IBAN"
+emitir notificação em tempo real via Socket.io
+🔔 NOTIFICAÇÕES
+Todos os utilizadores recebem notificações em tempo real via Socket.io
+🧑‍⚕️ FRONTEND MÉDICO
+
+Mostrar:
+
+IBAN
+balance
+pending
+totalEarned
+notificações em tempo real
+🎯 OBJETIVO FINAL
+
+Criar um sistema funcional completo onde:
+
+Paciente descreve problema
+IA sugere especialidade e médicos
+Consulta ocorre (chat, vídeo, voz)
+Médico emite receita em PDF
+Histórico é salvo com sinais vitais
+Paciente avalia médico
+Sistema de créditos funcional
+Sistema de pagamento médico funcional
+Notificações em tempo real
+Farmácia integrada com entrega obrigatória
+Design único e diferenciado
+
+
+Show more

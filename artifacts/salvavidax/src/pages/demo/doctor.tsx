@@ -107,7 +107,7 @@ export default function DemoDoctor() {
             <div className="text-right">
               <p className="text-xs text-muted-foreground mb-2">Pendente de processamento</p>
               <p className="font-bold text-lg">12.600 Kz</p>
-              <Badge variant="secondary" className="mt-2 text-[10px]">70% Plataforma / 30% Taxa</Badge>
+              <Badge variant="secondary" className="mt-2 text-[10px]">Médico 70% / Plataforma 30%</Badge>
             </div>
           </CardContent>
         </Card>

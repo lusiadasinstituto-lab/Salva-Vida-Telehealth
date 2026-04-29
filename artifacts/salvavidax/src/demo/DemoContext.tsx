@@ -29,7 +29,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
   const [messages, setMessages] = useState<any[]>([]);
   const [prescriptions, setPrescriptions] = useState<any[]>([]);
   const [vitals, setVitals] = useState<any[]>(initialVitals);
-  const [credits, setCredits] = useState(5000);
+  const [credits, setCredits] = useState(12000);
   const [medications, setMedications] = useState(initialMeds);
   const [orders, setOrders] = useState<any[]>([]);
   

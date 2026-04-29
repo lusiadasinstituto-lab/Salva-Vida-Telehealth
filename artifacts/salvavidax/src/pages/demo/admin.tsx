@@ -101,6 +101,7 @@ export default function DemoAdmin() {
               <h3 className="text-3xl font-bold">2.6M</h3>
               <span className="text-sm font-medium opacity-80">Kz</span>
             </div>
+            <p className="text-[10px] mt-2 opacity-80 italic">Taxas: Consultas 30% | Farmácia 10%</p>
           </CardContent>
         </Card>
       </div>

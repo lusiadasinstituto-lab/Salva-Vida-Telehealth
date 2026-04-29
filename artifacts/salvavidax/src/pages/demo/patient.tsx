@@ -41,8 +41,9 @@ export default function DemoPatient() {
     }, 1500);
   };
 
-  const requestConsultation = (doctorId: string, doctorName: string) => {
-    if (credits < 3000) {
+  const requestConsultation = (doctorId: string, doctorName: string, isSpecialist: boolean) => {
+    const cost = isSpecialist ? 6000 : 3000;
+    if (credits < cost) {
       toast.error("Créditos insuficientes. Por favor, recarregue a sua conta.");
       return;
     }
@@ -56,11 +57,11 @@ export default function DemoPatient() {
       status: "pending",
       symptoms: symptom,
       createdAt: new Date().toISOString(),
-      creditsCost: 3000
+      creditsCost: cost
     };
     
     setConsultations([newConsultation, ...consultations]);
-    setCredits(credits - 3000);
+    setCredits(credits - cost);
     toast.success("Pedido de consulta enviado! A aguardar o médico...");
     
     // Simulate doctor accepting
@@ -141,7 +142,9 @@ export default function DemoPatient() {
                             </div>
                           </div>
                         </div>
-                        <Button size="sm" onClick={() => requestConsultation(doctor.id, doctor.name)}>Consultar (3000 Kz)</Button>
+                        <Button size="sm" onClick={() => requestConsultation(doctor.id, doctor.name, triageResult.specialty !== "Clínica Geral")}>
+                          Consultar ({triageResult.specialty === "Clínica Geral" ? "3000" : "6000"} Kz)
+                        </Button>
                       </div>
                     ))}
                   </div>
